@@ -1,0 +1,51 @@
+<div class="layout">
+  <aside>
+    <h1>Job Queue</h1>
+    <label>Job type</label>
+    <select (change)="type.set(value($event))">
+      <option value="uppercase">Uppercase</option>
+      <option value="reverse">Reverse</option>
+      <option value="count">Count words</option>
+      <option value="sum">Add numbers</option>
+    </select>
+    <label>Text (one line = one job)</label>
+    <textarea rows="8" [value]="text()" (input)="text.set(value($event))"></textarea>
+    <button (click)="add()">Add jobs</button>
+  </aside>
+  <main>
+    @if (offline()) {
+      <p class="alert">API is not reachable. Data may be old.</p>
+    }
+    <header>
+      <div class="progress">
+        <small>{{ progress() }}% finished</small>
+        <div class="bar"><span [style.width.%]="progress()"></span></div>
+      </div>
+      <input placeholder="Search jobs..." (input)="search.set(value($event))" />
+    </header>
+    <section class="board">
+      @for (column of columns; track column) {
+        <div class="column" [class]="column">
+          <h2>{{ column }} <span>{{ stats()[column] }}</span></h2>
+          @for (job of list(column); track job._id) {
+            <article>
+              <small>{{ job.type }}</small>
+              <p>{{ job.text }}</p>
+              @if (job.result) {
+                <strong>{{ job.result }}</strong>
+              }
+              @if (job.worker) {
+                <small>worker {{ job.worker }}</small>
+              }
+              @if (column === 'failed') {
+                <button (click)="retry(job)">Retry</button>
+              }
+            </article>
+          } @empty {
+            <small>Nothing here</small>
+          }
+        </div>
+      }
+    </section>
+  </main>
+</div>
